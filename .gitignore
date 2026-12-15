@@ -1,0 +1,19 @@
+# the built binary
+/fda-ph-license-renewal-tracker
+/fda-ph-license-renewal-tracker.exe
+
+# the register and the document vault — these are somebody's licences and
+# somebody's scanned permits and identity documents. Never commit them.
+*-data.json
+*-data.json.tmp-*
+*-vault/
+
+# this build's scratch space
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

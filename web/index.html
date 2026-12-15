@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>FDA-PH Licence &amp; Renewal Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> FDA-PH Licence Renewals <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Health &amp; pharmacy · Philippines</p>
+    <h1>FDA-PH licence and renewal tracker for pharmacies, laboratories and clinics</h1>
+    <p class="lede">An FDA Licence to Operate, a DOH facility licence, a DTI or SEC registration, a barangay clearance and a mayor's permit — five offices, four different renewal cycles and one lapse that closes the shop. Keep them in one register, see what lapses next, and know the day you actually have to be at a counter.</p>
+    <div class="who">
+      <span class="pill">Pharmacies, diagnostic laboratories, clinics</span>
+      <span class="pill reg">RA 9711 · RA 11232 s. 11 · RA 7160 ss. 152, 166–168</span>
+      <span class="pill">Runs on your machine. Sends nothing.</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="asof">As of <span class="hint">leave at today, or look ahead to a date</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="field">
+      <label for="window-days">Reminder window <span class="hint">days ahead to prepare for</span></label>
+      <div class="inp has-suf"><input type="number" id="window-days" min="1" max="3650" step="1" value="90"><span class="suf">days</span></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">What lapses next</button>
+    <button type="button" data-tab="licence" aria-pressed="false">Add or edit a licence</button>
+    <button type="button" data-tab="renewal" aria-pressed="false">Renewals in flight</button>
+    <button type="button" data-tab="reminders" aria-pressed="false">Prepare reminders</button>
+    <button type="button" data-tab="vault" aria-pressed="false">Document vault</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── the dashboard ───────── -->
+  <section class="card panel" id="panel-board">
+    <h2>What lapses next</h2>
+    <div class="counts" id="board-counts"></div>
+    <div id="draft-banner"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="board-table">
+        <thead>
+          <tr>
+            <th>Status</th><th>Licence</th><th>Office</th><th>Expires</th>
+            <th class="num">Days</th><th>Lodge by</th><th>Ready</th><th>Docs</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>Nothing on the register yet. Add the starting list under <strong>Settings &amp; data</strong>, delete what does not apply to you, then type in the dates from your own papers.</p>
+    <p class="note">Red is lapsed or inside the final window, amber is inside an earlier window or has no expiry date recorded, green has time, grey does not expire. Your windows are <span id="window-text"></span> days before expiry. A licence is valid through the whole of its expiry date, so the expiry day itself reads nought days left; the day after, it reads <strong>LAPSED</strong> and says how long for. It is never reported as nought days left once it has gone.</p>
+
+    <h3 class="sub">Starting entries that are not on your register</h3>
+    <p class="hint">Whether you need any of these depends on what your establishment does and how it is owned. A sole proprietorship registers a business name with the DTI; a corporation registers with the SEC. A pharmacy holds an FDA Licence to Operate; a clinical laboratory holds a DOH facility licence as well. Add the ones that apply, ignore the rest — a gap here is a prompt to decide, never a finding that you are breaking the law.</p>
+    <div id="gaps"></div>
+  </section>
+
+  <!-- ───────── add or edit a licence ───────── -->
+  <section class="card panel" id="panel-licence" hidden>
+    <h2>Add or edit a licence</h2>
+    <form id="licence-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="l-preset">Start from an entry <span class="hint">or leave it and type your own below</span></label>
+          <select id="l-preset"></select>
+        </div>
+        <div class="field">
+          <label for="l-kind">Short code <span class="hint">lower case, hyphens, no spaces</span></label>
+          <div class="inp"><input type="text" id="l-kind" required placeholder="fda-lto"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-authority">Which office</label>
+          <select id="l-authority"></select>
+        </div>
+        <div class="field">
+          <label for="l-cadence">Renewal cycle</label>
+          <select id="l-cadence"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="l-label">What the paper calls it</label>
+        <div class="inp"><input type="text" id="l-label" required placeholder="FDA Licence to Operate (LTO)"></div>
+      </div>
+      <div class="field">
+        <label for="l-office">The particular bureau, centre or city hall <span class="hint">which desk, not just which office</span></label>
+        <div class="inp"><input type="text" id="l-office" placeholder="FDA Center for Drug Regulation and Research"></div>
+      </div>
+      <div class="field">
+        <label for="l-number">Licence number <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="l-number"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-issued">Issued on <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="l-issued"></div>
+        </div>
+        <div class="field">
+          <label for="l-expires">Valid until <span class="hint">as printed on the paper</span></label>
+          <div class="inp"><input type="date" id="l-expires"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="l-suggest">Work the expiry date out</button>
+      </div>
+      <p class="note" id="l-suggest-note"></p>
+      <div class="row2">
+        <div class="field">
+          <label for="l-validity">Validity, in months <span class="hint">anniversary cycle only; 0 if it varies</span></label>
+          <div class="inp"><input type="number" id="l-validity" min="0" max="720" step="1" value="0"></div>
+        </div>
+        <div class="field">
+          <label for="l-lead">Lodge this many days before expiry <span class="hint">0 if the deadline is the expiry itself</span></label>
+          <div class="inp has-suf"><input type="number" id="l-lead" min="0" max="365" step="1" value="0"><span class="suf">days</span></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="l-fileby-month">Fixed annual deadline — month <span class="hint">0 for none; 1 for the mayor's permit</span></label>
+          <div class="inp"><input type="number" id="l-fileby-month" min="0" max="12" step="1" value="0"></div>
+        </div>
+        <div class="field">
+          <label for="l-fileby-day">Fixed annual deadline — day <span class="hint">0 for none; 20 for the mayor's permit</span></label>
+          <div class="inp"><input type="number" id="l-fileby-day" min="0" max="31" step="1" value="0"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="l-fee">Renewal fee you were assessed <span class="hint">in pesos, e.g. 1055.50 — the tool does not assess it for you</span></label>
+        <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="l-fee" inputmode="decimal" placeholder="0.00"></div>
+      </div>
+      <div class="field">
+        <label for="l-citation">The instrument behind the cycle or the deadline <span class="hint">optional, and only if you have one</span></label>
+        <div class="inp"><input type="text" id="l-citation" placeholder="Republic Act No. 7160, s. 167"></div>
+      </div>
+      <div class="field">
+        <label for="l-note">Notes <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="l-note"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save this licence</button>
+        <button class="btn ghost" type="reset">Clear the form</button>
+      </div>
+      <p class="note">Saving a short code that is already on the register updates that licence. If you change the validity period, the deadline or the fee, the tool records that figure as <em>yours</em> — which is what lifts the DRAFT stamp on a row whose figure it could not source.</p>
+    </form>
+  </section>
+
+  <!-- ───────── renewals in flight ───────── -->
+  <section class="card panel" id="panel-renewal" hidden>
+    <h2>Renewals in flight</h2>
+    <p class="hint">A renewal lodged and not yet granted is the state these licences spend weeks in, and a plain expiry date cannot say it. Record the lodgement here and the dashboard will show it — <strong>without</strong> treating the licence as valid. Lodging does not by itself extend a licence: whether you may keep operating on a lodged application is for the issuing office to say, and this tool does not say it for them.</p>
+
+    <h3 class="sub">Record a lodged renewal</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="f-kind">Licence</label>
+        <select id="f-kind"></select>
+      </div>
+      <div class="field">
+        <label for="f-filed">Lodged on</label>
+        <div class="inp"><input type="date" id="f-filed"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="f-ref">Reference number <span class="hint">optional, but chase it with this</span></label>
+        <div class="inp"><input type="text" id="f-ref"></div>
+      </div>
+      <div class="field">
+        <label for="f-note">Note <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="f-note"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="f-save">Record the lodgement</button>
+      <button class="btn ghost" type="button" id="f-clear">It was withdrawn — clear it</button>
+    </div>
+
+    <h3 class="sub">Record a granted renewal</h3>
+    <p class="hint">The new licence is in hand. The term it replaces is kept in the row's history, the lodgement is cleared and the renewal checklist is reset. If the row still relies on a figure this tool could not source, it goes back to DRAFT — a new licence is exactly when to read the period off the paper again.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="g-kind">Licence</label>
+        <select id="g-kind"></select>
+      </div>
+      <div class="field">
+        <label for="g-number">New licence number <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="g-number"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="g-issued">Issued on</label>
+        <div class="inp"><input type="date" id="g-issued"></div>
+      </div>
+      <div class="field">
+        <label for="g-expires">Valid until</label>
+        <div class="inp"><input type="date" id="g-expires"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="g-save">Record the new licence</button>
+    </div>
+
+    <h3 class="sub">In flight now</h3>
+    <div id="inflight"></div>
+  </section>
+
+  <!-- ───────── reminders ───────── -->
+  <section class="card panel" id="panel-reminders" hidden>
+    <h2>Prepare reminders</h2>
+    <p class="hint"><strong>This tool does not send anything.</strong> It cannot: it makes no outbound network call of any kind. It writes the message — the dates, the office, the day to lodge by — and gives you a link. You tap the link, your own mail or messaging app opens with the message already written, and you press send. Then come back and mark it sent. A reminder you have not sent is shown as <em>prepared</em>, and never as sent.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="r-channel">Prepare for</label>
+        <select id="r-channel">
+          <option value="email">Email — a mailto: link</option>
+          <option value="sms">SMS — an sms: link</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="r-days">Everything due within <span class="hint">lapsed licences are always included</span></label>
+        <div class="inp has-suf"><input type="number" id="r-days" min="1" max="3650" step="1" value="90"><span class="suf">days</span></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="r-prepare">Write the reminders</button>
+      <button class="btn ghost" type="button" id="r-forget">Clear the log</button>
+    </div>
+    <p class="note" id="r-contact-note"></p>
+    <div id="reminder-list"></div>
+  </section>
+
+  <!-- ───────── the vault ───────── -->
+  <section class="card panel" id="panel-vault" hidden>
+    <h2>Document vault</h2>
+    <p class="hint">A folder on this machine, beside your data file. Nothing is uploaded, nothing is synced and no copy leaves the machine. A stored file is named by a random identifier and <strong>nothing else</strong> — no licence number, no name, no date — so a folder listing, a backup index or a shared screen reveals nothing. The title you give it lives in the data file, which is written readable by your user account only.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="v-kind">File it against <span class="hint">or leave unfiled</span></label>
+        <select id="v-kind"></select>
+      </div>
+      <div class="field">
+        <label for="v-title">Title <span class="hint">your own words; don't put a licence number here</span></label>
+        <div class="inp"><input type="text" id="v-title" placeholder="LTO 2026, page 1"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="v-note">Note <span class="hint">optional</span></label>
+      <div class="inp"><input type="text" id="v-note"></div>
+    </div>
+    <div class="field">
+      <label for="v-file">The file <span class="hint" id="v-accept"></span></label>
+      <input type="file" id="v-file">
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="v-add">Put it in the vault</button>
+    </div>
+    <div id="vault-list"></div>
+    <p class="note">Each document carries a SHA-256 checksum of its bytes, so you can check that the file in the vault is the one you put there. That is a <strong>checksum of one file</strong> and nothing more: there is no hash chain over the vault and this tool does not claim to be tamper-evident.</p>
+  </section>
+
+  <!-- ───────── settings and data ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings and data</h2>
+
+    <h3 class="sub">Whose licences these are</h3>
+    <p class="hint">Only ever shown back to you. The email address and mobile number are used to build the reminder links you tap yourself; nothing is sent to either.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="h-name">Establishment name</label>
+        <div class="inp"><input type="text" id="h-name"></div>
+      </div>
+      <div class="field">
+        <label for="h-establishment">What it is <span class="hint">in your own words</span></label>
+        <div class="inp"><input type="text" id="h-establishment" placeholder="community pharmacy"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="h-lgu">City or municipality <span class="hint">whose ordinance sets your mayor's-permit figures</span></label>
+        <div class="inp"><input type="text" id="h-lgu"></div>
+      </div>
+      <div class="field">
+        <label for="h-email">Email for reminders</label>
+        <div class="inp"><input type="text" id="h-email" placeholder="you@example.com"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="h-mobile">Mobile for reminders</label>
+      <div class="inp"><input type="text" id="h-mobile" placeholder="+639170000000"></div>
+    </div>
+
+    <h3 class="sub">Renewal alert windows</h3>
+    <p class="hint">Days before expiry. The defaults are 90, 60 and 30: far enough out to start a renewal that needs an inspection, the last comfortable moment, and where it starts to hurt. <strong>They are this tool's own convention and no authority requires them.</strong> Set your own — and if you type them in reading order the tool sorts them for you rather than silently never alerting.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="w-notice">First alert</label>
+        <div class="inp has-suf"><input type="number" id="w-notice" min="0" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="w-warn">Second alert</label>
+        <div class="inp has-suf"><input type="number" id="w-warn" min="0" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+      <div class="field">
+        <label for="w-urgent">Final alert</label>
+        <div class="inp has-suf"><input type="number" id="w-urgent" min="0" max="3650" step="1"><span class="suf">days</span></div>
+      </div>
+    </div>
+
+    <h3 class="sub">When the offices are shut</h3>
+    <p class="hint">A licence expires on the day printed on it whether or not anybody is at the counter. What moves is the last day you can act. Philippine regular and special non-working days are proclaimed year by year, and local holidays are declared by your own city, so <strong>this tool ships no holiday list at all</strong> — enter the ones that affect you, each with the proclamation or ordinance you read it in. Saturdays and Sundays are the only closed days the tool assumes.</p>
+    <div class="toggles">
+      <label for="c-sat"><input type="checkbox" id="c-sat"> The offices are shut on Saturdays</label>
+      <label for="c-sun"><input type="checkbox" id="c-sun"> The offices are shut on Sundays</label>
+    </div>
+    <div class="field">
+      <label for="c-rule">When the day to lodge by falls on a closed day, use</label>
+      <select id="c-rule">
+        <option value="earlier">the last working day before it — safe, and this tool's own choice</option>
+        <option value="later">the next working day after it — only if your office has told you so</option>
+      </select>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="settings-save">Save these settings</button>
+    </div>
+
+    <h3 class="sub">Your non-working days</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="hol-on">Date</label>
+        <div class="inp"><input type="date" id="hol-on"></div>
+      </div>
+      <div class="field">
+        <label for="hol-name">What it is</label>
+        <div class="inp"><input type="text" id="hol-name" placeholder="New Year's Day"></div>
+      </div>
+      <div class="field">
+        <label for="hol-source">Where you read it <span class="hint">proclamation or ordinance</span></label>
+        <div class="inp"><input type="text" id="hol-source" placeholder="Proclamation No. ..."></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="hol-add">Add this non-working day</button>
+    </div>
+    <div id="holiday-list"></div>
+
+    <h3 class="sub">Start from the shipped entries</h3>
+    <p class="hint">A starting list, not an authority. Every entry names the office that issues the licence and says in its own note how much of it this tool could source and how much it could not. Nothing you have typed is overwritten and nothing is added twice.</p>
+    <div class="btnrow" id="preset-buttons"></div>
+    <div id="preset-notes"></div>
+
+    <h3 class="sub">Where your data lives</h3>
+    <p class="hint">One JSON file and one folder, both written readable by your user account only (mode 0600 and 0700). Back both up by copying them. Anyone who can read your user account — or an unencrypted backup of it — can read both, so encrypt the disk and the backup if the vault holds identity documents.</p>
+    <pre id="data-paths"></pre>
+
+    <h3 class="sub">Official portals</h3>
+    <p class="hint">This tool has no connection to any government system and never contacts one. Plain text, to copy into your own browser when you need it.</p>
+    <pre>Food and Drug Administration            https://www.fda.gov.ph
+Department of Health                    https://doh.gov.ph
+Department of Trade and Industry        https://bnrs.dti.gov.ph
+Securities and Exchange Commission      https://www.sec.gov.ph
+Professional Regulation Commission      https://www.prc.gov.ph
+Bureau of Internal Revenue              https://www.bir.gov.ph
+
+Your barangay hall, city or municipal hall and the regional office of the
+bureau that licenses your facility are where the dates on this dashboard
+actually come from. Nothing typed here is checked against any of them.</pre>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No network access. No accounts. Your register and your documents stay on this machine.</span>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

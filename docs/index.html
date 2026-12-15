@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>FDA-PH Licence &amp; Renewal Tracker · Open MSME</title>
+<meta name="description" content="A free, single-binary tool that keeps every licence a Philippine pharmacy, diagnostic laboratory or clinic holds — FDA Licence to Operate, DOH facility licence, DTI or SEC registration, barangay clearance and mayor's permit — in one register, with 90/60/30-day renewal alerts, a working-day deadline that accounts for weekends and holidays, renewals lodged but not yet granted, and a local document vault.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> FDA-PH Licence Renewals <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Health &amp; pharmacy · Philippines</p>
+    <h1>FDA-PH licence and renewal tracker for pharmacies, laboratories and clinics</h1>
+    <p class="lede">An FDA Licence to Operate, a DOH facility licence, a DTI or SEC registration, a barangay clearance and a mayor's permit — five offices, four renewal cycles, and one lapse that closes the shop. This keeps them in one register on your own machine, shows what lapses next, and works out the day you actually have to be at a counter.</p>
+    <div class="who">
+      <span class="pill">Pharmacies, diagnostic laboratories, clinics</span>
+      <span class="pill reg">RA 9711 · RA 11232 s. 11 · RA 7160 ss. 152, 166–168</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>It is a register of licences, not a watcher of one licence. You enter every authorisation the establishment actually holds — the office that issues it, the number on it, the date it runs to — and the tool does five things with them.</p>
+
+    <p><strong>It says what lapses next.</strong> One board, worst first, with the lapsed ones at the top. A licence is valid through the whole of its expiry date, so the expiry day itself reads nought days left; the day after, it reads <code>LAPSED</code> and says how long for. <strong>A lapsed licence is never reported as "0 days left"</strong> — that is the bug this tool was written around.</p>
+
+    <p><strong>It gives you the day you can actually act.</strong> The expiry date on a licence does not move because the office is shut. What moves is the last day you can lodge the renewal or pay the fee. The tool keeps the two apart: it shows the expiry untouched, and beside it the day to lodge by, moved off a Saturday, a Sunday or a non-working day you entered — and it says which day it moved from and why. It also counts the <em>working</em> days you have left, which is the number that matters in the third week of January.</p>
+
+    <p><strong>It handles the four different cycles.</strong> An FDA Licence to Operate runs from the day it was issued. A mayor's permit runs to 31 December whatever month it started, and its renewal is due by a date fixed in statute, not by its own expiry. A corporation's SEC registration does not lapse at all. A DOH facility licence commonly runs on the calendar year. One board, four cadences, each stating its own.</p>
+
+    <p><strong>It knows the difference between lodged and granted.</strong> A renewal filed and not yet in hand is where these licences spend weeks. Record the lodgement and the dashboard shows it — <em>without</em> treating the licence as valid. Lodging does not by itself extend a licence, and whether you may keep operating on a lodged application is for the issuing office to say. This tool refuses to say it for them.</p>
+
+    <p><strong>It writes the reminders and does not send them.</strong> Ninety, sixty and thirty days before expiry, or whatever windows you set. It writes the message and hands you a <code>mailto:</code> or <code>sms:</code> link; you tap it, your own app opens with the message already in it, and you press send. Until you come back and say you sent it, the tool shows it as <em>prepared</em>. It never shows as sent anything it did not watch you send, because it cannot watch anything: it makes no outbound network call of any kind.</p>
+
+    <h2>Who it's for</h2>
+    <p>Philippine <strong>community pharmacies and drugstores</strong>, <strong>diagnostic and clinical laboratories</strong>, <strong>clinics</strong>, birthing homes, dental and veterinary practices, and the drug distributors and medical-device dealers who hold an FDA Licence to Operate. The operators without a compliance officer, where the person who renews the licences is also the person behind the counter.</p>
+    <p>One register is one location. A second branch is a second set of licences on its own dates, so run a second copy of the tool against a second data file — the path is a command-line flag.</p>
+
+    <h2>The named rules it implements</h2>
+
+    <h3>The mayor's-permit deadline</h3>
+    <p>Local taxes, fees and charges <strong>accrue on the first day of January and are payable within the first twenty days of January</strong>, or of each subsequent quarter — <strong>Local Government Code of 1991 (Republic Act No. 7160), sections 166 and 167</strong>. That is the statutory deadline the tool uses for a mayor's permit, and the only deadline in this tool with a statute behind it. A sanggunian may extend it for a justifiable reason and cities do so by ordinance in a given year, so the tool states the twentieth as a default and tells you to confirm the date your own city set.</p>
+    <p>Notice what the two dates mean together. The permit runs out on <strong>31 December</strong> and the payment window closes on <strong>20 January</strong>, so for three weeks the old permit has lapsed and the new one is not yet due. <strong>The tool shows the licence as lapsed in that gap, because it is.</strong> Whether your city lets you operate during it is for the city to say, and the tool does not answer it for them.</p>
+
+    <h3>The barangay clearance before the business permit</h3>
+    <p><strong>Republic Act No. 7160, section 152</strong>: no city or municipality may issue a business permit unless a clearance is first obtained from the barangay where the business is located. That is why the barangay clearance is on the starting list at all, and the entry says so.</p>
+
+    <h3>What being late can cost</h3>
+    <p><strong>Republic Act No. 7160, section 168</strong>: a local government unit may impose a <strong>surcharge not exceeding 25 per cent</strong> of the amount not paid on time, and <strong>interest not exceeding 2 per cent per month</strong> on the unpaid amount <em>including the surcharge</em>, for not more than <strong>thirty-six months</strong>. Those are ceilings, not your rate: your own revenue code sets what applies to you, at or below them. The tool records the figures and <strong>does not price your renewal</strong>, because a mayor's permit is assessed from your own declared gross receipts and no national figure exists.</p>
+
+    <h3>The licences themselves</h3>
+    <ul>
+      <li><strong>FDA Licence to Operate</strong> — issued by the Food and Drug Administration under the <strong>Food and Drug Administration Act of 2009 (Republic Act No. 9711)</strong>.</li>
+      <li><strong>SEC registration</strong> — a corporation registered under the <strong>Revised Corporation Code of the Philippines (Republic Act No. 11232)</strong> has <strong>perpetual existence</strong> unless its articles provide otherwise, <strong>section 11</strong>. So it sits on the board as a row that does not lapse. A registration is lost through the filings it owes, not through a date, and this tool watches dates.</li>
+      <li><strong>DOH facility licence</strong> — the Department of Health licenses health facilities through its regulatory bureaus and regional offices. A <strong>clinical laboratory</strong> is regulated under <strong>Republic Act No. 4688</strong>; other facility types have their own issuances.</li>
+      <li><strong>DTI business name</strong> — a sole proprietorship registers its trading name under <strong>Act No. 3883, the Business Name Law, as amended</strong>, through the Business Name Registration System.</li>
+      <li><strong>PRC registration</strong> — a pharmacy operates under a registered pharmacist, <strong>Philippine Pharmacy Act (Republic Act No. 10918)</strong>. The person's registration is on the list because a lapse there can cost the establishment its own licence.</li>
+      <li><strong>BIR certificate of registration</strong> — does not expire. The ₱500 annual registration fee and the January filing that went with it were removed by the <strong>Ease of Paying Taxes Act (Republic Act No. 11976)</strong>.</li>
+    </ul>
+
+    <h2>Where this tool stopped short, and why that is the point</h2>
+    <p>A tracker is only as good as its dates, and a confident wrong date is worse than a blank one. So:</p>
+
+    <details class="assumptions" open>
+      <summary>Every figure, and what it rests on</summary>
+      <p><strong>The FDA Licence to Operate's validity: this tool ships none.</strong> The FDA has revised it more than once and the figures in circulation contradict each other — two years then five in one account, three then six by enterprise size in another, five then ten in a third. We could not establish which is current, so the tool asserts <em>none of them</em>, refuses to work an LTO expiry date out for you at all, and asks for the dates printed on your own licence. An authoritative-looking wrong validity is exactly the failure this catalogue keeps hitting.</p>
+      <p><strong>The DOH facility licence's cycle and deadline: unverified.</strong> The calendar-year cycle the entry defaults to is what these licences commonly run on, but we could not source it or the renewal deadline for any particular facility type. Both ship marked unverified.</p>
+      <p><strong>The DTI business name's five years: unverified.</strong> Widely stated, not sourced to a current issuance. The certificate in your hand wins.</p>
+      <p><strong>The PRC card's three years: unverified.</strong> Same.</p>
+      <p><strong>The alert windows — 90, 60 and 30 days.</strong> This tool's own convention. No authority requires them. Change them.</p>
+      <p><strong>Filing lead times — none shipped.</strong> No authority here publishes a processing standard we could quote, and the real answer depends on the office, the queue and the month. Every lead time starts at nought and is yours to set.</p>
+      <p><strong>Holidays — none shipped.</strong> Philippine regular and special non-working days are proclaimed year by year, and local holidays are declared by your own city. There is no list that would be right for your year and your city, so the tool ships an <strong>empty</strong> calendar and asks you to enter the days that affect you, each with the proclamation or ordinance you read it in. Saturdays and Sundays are the only closed days it assumes, and even those you can turn off.</p>
+      <p><strong>Fees — none shipped.</strong> Set by circular, by administrative order, by your own city's ordinance against your own declared gross receipts. You type in what you were assessed; the tool only adds it up.</p>
+      <p><strong>Which way a deadline moves off a closed day.</strong> The tool brings it <em>back</em> to the last working day before it, by default, and labels that as <strong>its own conservative convention and nobody's rule</strong>: acting early can never make you late. You can switch it to the next working day after, but only if the office named against the licence has told you it honours the deadline that way.</p>
+    </details>
+
+    <h3>The DRAFT stamp, and why you cannot get rid of it by ignoring it</h3>
+    <p>Every unverified figure above is <strong>structurally blocking</strong>, not a footnote. A row that relies on one is stamped <code>DRAFT</code> on the dashboard, in the row's own label and in the body and subject line of every reminder written from it. The only thing that lifts the stamp is you ticking <em>"I have confirmed these figures with the office"</em> on that row — or typing your own figure in, which makes it yours. Record a granted renewal on a row whose period is still unsourced and it goes back to <code>DRAFT</code>, because a new licence is exactly when to read the period off the paper again.</p>
+
+    <h2>The document vault</h2>
+    <p>A folder on your machine, beside your data file. Nothing is uploaded, nothing is synced, and no copy leaves the machine — the tool makes no outbound network call of any kind.</p>
+    <p><strong>A stored file is named by a random identifier and nothing else.</strong> Not the licence number, not the holder's name, not the title, not the date — none of it reaches the folder, so a directory listing, a backup index or a shared screen reveals nothing. Only the file's extension survives from the name you chose, and only so the tool knows what it is. The title you give a document lives in the data file, which is written readable by your own user account alone (mode 0600; the vault folder 0700). The tool logs the address it is listening on and the paths of its two files at startup, and <strong>nothing else for the whole of its run</strong> — no request, no licence, no person, no document.</p>
+    <p>Each document carries a SHA-256 <strong>checksum</strong> of its bytes, and a check that re-reads the file and compares. That tells you whether the file in the vault is the one you put there. It is a checksum of one file and nothing more: there is no hash chain over the vault, and <strong>this tool does not claim to be tamper-evident</strong>.</p>
+    <p>Who can read it: anyone who can read your user account on this machine, and anyone holding an unencrypted backup of it. If the vault holds identity documents, encrypt the disk and the backup.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o fda-ph-license-renewal-tracker .
+./fda-ph-license-renewal-tracker
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port, or a second data file for a second branch
+./fda-ph-license-renewal-tracker -addr 127.0.0.1:8271 -data ~/cubao-branch.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8270/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start under <strong>Settings &amp; data</strong>: add the shipped starting entries, delete the ones that do not apply to your establishment, then type in the dates from your own papers and confirm each row's figures with the office named against it.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Lapsed reads lapsed</h3>
+        <p>A licence past its date reports as <code>LAPSED</code> with how many days, never as nought days left, however long ago it went. It also stays on the reminder list for ever, because a lapsed licence that drops off a list is the failure this tool exists to prevent.</p>
+      </div>
+      <div class="feat">
+        <h3>Working-day deadlines</h3>
+        <p>The expiry date never moves. The day to lodge by moves off Saturdays, Sundays and the non-working days you entered, says which day it came from and why, and counts the working days you have left.</p>
+      </div>
+      <div class="feat">
+        <h3>Four renewal cadences</h3>
+        <p>Anniversary, calendar year, a fixed annual deadline that is not the expiry, and perpetual. One board, each row stating which it is and what that rests on.</p>
+      </div>
+      <div class="feat">
+        <h3>Lodged ≠ granted</h3>
+        <p>A renewal filed and not yet in hand is shown as exactly that. It never improves the row's status, and the tool will not say whether you may operate on it.</p>
+      </div>
+      <div class="feat">
+        <h3>Reminders prepared, not sent</h3>
+        <p>The full message, with the dates, the office and the reasoning, behind a <code>mailto:</code> or <code>sms:</code> link you tap yourself. Marked sent only when you say so.</p>
+      </div>
+      <div class="feat">
+        <h3>A DRAFT stamp that blocks</h3>
+        <p>Any row relying on a figure the tool could not source is stamped, on screen and inside every reminder written from it, until you confirm the figure with the office.</p>
+      </div>
+      <div class="feat">
+        <h3>Every verdict shows its rule</h3>
+        <p>Press <em>Why</em> on any row and it lists the rule behind each statement — the window boundaries, the cadence, the citation, the closed day that moved the date, the draft figures still to confirm.</p>
+      </div>
+      <div class="feat">
+        <h3>A vault that names nothing</h3>
+        <p>Documents stored locally under opaque filenames, owner-only permissions, a SHA-256 checksum each, and not one line about any of them in any log.</p>
+      </div>
+      <div class="feat">
+        <h3>Fees in centavos</h3>
+        <p>Every amount is an integer count of centavos with the peso sign beside it on screen. No binary float ever touches money here.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <p><strong>Validity periods, fees, deadlines and holidays vary by authority, by facility type, by city and by year, and they change.</strong> Every figure in this tool is in one file, labelled with what it rests on, editable inside the tool, and — where unsourced — blocking until you confirm it.</p>
+      <p>This is a planning aid. It is not legal advice, it is not a filing service, it submits nothing on your behalf, and it is connected to no government system. It knows only what you typed in: a licence you did not add cannot appear, and a date typed wrongly stays wrong. It does not tell you whether you may trade, whether you are compliant, or whether you need a particular licence — those are questions for the office named against the row.</p>
+      <p>Confirm every date, period, fee and deadline with the authority named against the licence — the FDA centre that regulates your line, your DOH regional office, the DTI, the SEC, the PRC, your barangay and your city hall — before you act on anything here.</p>
+    </div>
+
+    <p class="repo">Source, issues and the MIT licence: <code>github.com/Sreenivas-Sadhu-Prabhakara/fda-ph-license-renewal-tracker</code></p>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
