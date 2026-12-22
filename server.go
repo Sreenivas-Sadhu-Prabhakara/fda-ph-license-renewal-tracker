@@ -56,6 +56,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("PUT /api/licence", s.handlePutLicence)
 	s.mux.HandleFunc("DELETE /api/licence", s.handleDeleteLicence)
 	s.mux.HandleFunc("POST /api/preset", s.handleAddPreset)
+	s.mux.HandleFunc("POST /api/law-update", s.handleLawUpdate)
 	s.mux.HandleFunc("PUT /api/checklist", s.handlePutChecklist)
 	s.mux.HandleFunc("PUT /api/settings", s.handlePutSettings)
 	s.mux.HandleFunc("POST /api/confirm", s.handleConfirm)
@@ -366,6 +367,29 @@ func (s *Server) handleAddPreset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, out)
+}
+
+type lawUpdateRequest struct {
+	Kind licences.Kind `json:"kind"`
+	Code string        `json:"code"`
+}
+
+func (s *Server) handleLawUpdate(w http.ResponseWriter, r *http.Request) {
+	var in lawUpdateRequest
+	if err := decodeBody(r, &in); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	var saved licences.Licence
+	if err := s.store.Write(func(register *licences.Register) error {
+		var err error
+		saved, err = register.TakeLawUpdate(in.Kind, in.Code)
+		return err
+	}); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, saved)
 }
 
 type checklistRequest struct {

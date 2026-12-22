@@ -119,6 +119,27 @@
         "Until then this dashboard is a draft, every reminder written from those rows says so, and none of them is ready to file."));
       banner.appendChild(box);
     }
+    board.rows.forEach(function (row) {
+      if (!row.lawUpdate) { return; }
+      var note = el("div", "cycle-warn");
+      note.appendChild(el("strong", null, "Out of date: " + row.licence.label + ". "));
+      note.appendChild(document.createTextNode(row.lawUpdate.text));
+      var actions = el("div", "btnrow");
+      row.lawUpdate.actions.forEach(function (action) {
+        var take = el("button", "btn ghost", action.label);
+        take.type = "button";
+        take.addEventListener("click", function () {
+          api("POST", "/api/law-update", { kind: row.licence.kind, code: action.code })
+            .then(function (saved) {
+              flash(saved.label + " updated. Check its dates against the paper.", "ok");
+              return reload();
+            }).catch(fail);
+        });
+        actions.appendChild(take);
+      });
+      note.appendChild(actions);
+      banner.appendChild(note);
+    });
     if (board.feesRecorded > 0) {
       var fees = el("p", "note");
       fees.appendChild(document.createTextNode(

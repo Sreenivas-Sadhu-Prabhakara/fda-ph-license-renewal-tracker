@@ -94,10 +94,12 @@ const (
 //
 // DOH LICENCE TO OPERATE for a health facility. Issued by the Department of
 // Health through its regulatory bureaus for hospitals, clinics, clinical
-// laboratories and the rest. The licence commonly runs to the end of a
-// calendar year rather than to its own anniversary, which is why the tool
-// offers that cadence, but we could not source the period or the renewal
-// deadline, so both are unverified and the licence carries whatever you enter.
+// laboratories and the rest. The period is set per facility type and we could
+// source one type only, the primary care facility below. For every other type
+// the tool ships no period and no cycle, and the licence carries whatever you
+// enter. Until 22 December 2026 this tool suggested 31 December of the issue
+// year for all of them, which ends a three-year clinic licence up to two years
+// early; lawupdate.go finds rows still saved that way.
 //
 // MAYOR'S PERMIT validity. In practice a business permit covers the calendar
 // year it was issued for, which is the cadence the tool defaults to, and the
@@ -109,6 +111,13 @@ const (
 	FDALTOValidityMonths = 0
 	// DOHLTOValidityMonths is zero on purpose. See above.
 	DOHLTOValidityMonths = 0
+	// DOHPrimaryCareValidityMonths is three years: "The DOH-LTO of PCF shall be
+	// valid for three (3) years", DOH Administrative Order No. 2020-0047,
+	// section VII.C, in effect since October 2020. Checked 22 December 2026:
+	// https://law.upd.edu.ph/wp-content/uploads/2020/12/DOH-Administrative-Order-No-2020-0047.pdf
+	// It covers primary care facilities only. Do not use it for a laboratory or
+	// a hospital.
+	DOHPrimaryCareValidityMonths = 36
 	// DTIBusinessNameValidityMonths is sixty. A DTI business name registration
 	// is commonly stated to run five years from registration, renewable
 	// through the Business Name Registration System. We could not source the

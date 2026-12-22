@@ -53,7 +53,7 @@ func (a Authority) Label() string {
 	case SEC:
 		return "SEC — Securities and Exchange Commission"
 	case LGU:
-		return "LGU — your city, municipality or barangay"
+		return "LGU — your city or municipality"
 	case PRC:
 		return "PRC — Professional Regulation Commission"
 	case BIR:
@@ -160,6 +160,7 @@ type Kind string
 const (
 	KindFDALTO          Kind = "fda-lto"
 	KindDOHFacilityLTO  Kind = "doh-facility-lto"
+	KindDOHPrimaryCare  Kind = "doh-primary-care-lto"
 	KindDTIBusinessName Kind = "dti-business-name"
 	KindSECRegistration Kind = "sec-registration"
 	KindMayorsPermit    Kind = "mayors-permit"

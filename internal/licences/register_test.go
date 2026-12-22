@@ -153,15 +153,15 @@ func TestChangingAFigureMakesItTheOperatorsOwn(t *testing.T) {
 
 func TestConfirmAndUnconfirm(t *testing.T) {
 	r := New()
-	if _, err := r.AddPreset(KindDOHFacilityLTO); err != nil {
+	if _, err := r.AddPreset(KindPRCPharmacist); err != nil {
 		t.Fatalf("AddPreset: %v", err)
 	}
 	row := r.Dashboard(Today())[0]
 	if !row.Status.Draft {
-		t.Fatal("a DOH facility licence from the starting list is not a draft")
+		t.Fatal("a PRC registration from the starting list is not a draft")
 	}
 
-	if err := r.Confirm(KindDOHFacilityLTO, MustParseDate("2026-12-15"), "rang the regional office"); err != nil {
+	if err := r.Confirm(KindPRCPharmacist, MustParseDate("2026-12-15"), "rang the regional office"); err != nil {
 		t.Fatalf("Confirm: %v", err)
 	}
 	row = r.Dashboard(Today())[0]
@@ -172,7 +172,7 @@ func TestConfirmAndUnconfirm(t *testing.T) {
 		t.Fatalf("confirmedOn = %s, want the date given", row.Licence.ConfirmedOn)
 	}
 
-	if err := r.Unconfirm(KindDOHFacilityLTO); err != nil {
+	if err := r.Unconfirm(KindPRCPharmacist); err != nil {
 		t.Fatalf("Unconfirm: %v", err)
 	}
 	if !r.Dashboard(Today())[0].Status.Draft {
@@ -439,6 +439,8 @@ func TestSuggestExpiryPerCadence(t *testing.T) {
 		{"the FDA LTO: no period is shipped", KindFDALTO, "2026-03-01", false, "", "no validity period"},
 		{"the DTI business name runs five years", KindDTIBusinessName, "2026-03-01", true, "2031-02-28", ""},
 		{"the PRC card runs three years", KindPRCPharmacist, "2026-03-01", true, "2029-02-28", ""},
+		{"a DOH facility licence: no period is shipped", KindDOHFacilityLTO, "2026-10-14", false, "", "no validity period"},
+		{"a DOH primary care facility runs three years", KindDOHPrimaryCare, "2026-10-14", true, "2029-10-13", ""},
 		{"a calendar-year licence runs to 31 December", KindMayorsPermit, "2026-10-14", true, "2026-12-31", "could not source"},
 		{"a perpetual registration has nothing to work out", KindSECRegistration, "2026-03-01", false, "", "does not expire"},
 		{"no issue date, no answer", KindDTIBusinessName, "", false, "", "issue date first"},

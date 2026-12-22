@@ -157,9 +157,7 @@ func TestRejectedWritesComeBackAsErrors(t *testing.T) {
 
 func TestConfirmLiftsTheDraftStamp(t *testing.T) {
 	s, _ := newTestServer(t)
-	if rec := call(t, s, http.MethodPost, "/api/preset?kind=doh-facility-lto", nil); rec.Code != http.StatusOK {
-		t.Fatalf("POST /api/preset = %d: %s", rec.Code, rec.Body)
-	}
+	// The row as a version before 22 December 2026 saved it.
 	if rec := call(t, s, http.MethodPut, "/api/licence", map[string]any{
 		"kind": "doh-facility-lto", "authority": "DOH", "label": "DOH Licence to Operate",
 		"cadence": "calendar-year", "expiresOn": "2026-12-31", "validityBasis": "practice",
@@ -181,6 +179,20 @@ func TestConfirmLiftsTheDraftStamp(t *testing.T) {
 	board = decode[dashboardResponse](t, call(t, s, http.MethodGet, "/api/dashboard?asOf=2026-12-15", nil))
 	if board.Draft {
 		t.Fatalf("the dashboard is still a draft after confirming: %+v", board.Counts)
+	}
+
+	if board.Rows[0].LawUpdate == nil {
+		t.Fatal("the saved 31 December cycle is not named as out of date")
+	}
+	if rec := call(t, s, http.MethodPost, "/api/law-update", map[string]any{"kind": "doh-facility-lto", "code": "nonsense"}); rec.Code != http.StatusBadRequest {
+		t.Fatalf("a made-up correction = %d", rec.Code)
+	}
+	if rec := call(t, s, http.MethodPost, "/api/law-update", map[string]any{"kind": "doh-facility-lto", "code": "doh-primary-care"}); rec.Code != http.StatusOK {
+		t.Fatalf("POST /api/law-update = %d: %s", rec.Code, rec.Body)
+	}
+	board = decode[dashboardResponse](t, call(t, s, http.MethodGet, "/api/dashboard?asOf=2026-12-15", nil))
+	if got := board.Rows[0].Licence; got.ValidityMonths != 36 || got.ExpiresOn.String() != "2026-12-31" {
+		t.Fatalf("after taking the correction: %+v", got)
 	}
 }
 

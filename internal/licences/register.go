@@ -351,7 +351,7 @@ func (l Licence) CadenceNote() string {
 			return fmt.Sprintf("This licence runs %s from the date it was issued (%s)%s.",
 				plural(l.ValidityMonths, "month", "months"), l.ValidityBasis.Label(), cite)
 		}
-		return "This tool ships no validity period for this licence, because the period is set by the issuing office and the figures in circulation disagree. Enter the dates printed on your own licence" + cite + "."
+		return "This tool ships no validity period for this licence, because we could not confirm one that holds for every holder. Enter the dates printed on your own licence" + cite + "."
 	}
 }
 
@@ -713,6 +713,9 @@ type Row struct {
 	ReadyOf int `json:"readyOf"`
 	// Docs is how many documents in the vault belong to this licence.
 	Docs int `json:"docs"`
+	// LawUpdate is set where the row still carries a figure or an office this
+	// tool used to ship and has since corrected.
+	LawUpdate *LawUpdate `json:"lawUpdate"`
 }
 
 // Dashboard is every licence, worst first. This is the view that answers "what
@@ -726,6 +729,8 @@ func (r *Register) Dashboard(asOf Date) []Row {
 			Status:  StatusOf(l, asOf, r.Windows, r.Calendar, r.ClosedDayRule),
 			ReadyOf: len(l.Checklist),
 			Docs:    len(l.VaultDocs),
+
+			LawUpdate: l.LawUpdate(),
 		}
 		for _, item := range l.Checklist {
 			if item.Done {
@@ -795,11 +800,16 @@ func (r *Register) SuggestExpiry(kind Kind, issuedOn Date) (Date, bool, string) 
 	if issuedOn.Zero() {
 		return Date{}, false, "enter the issue date first"
 	}
+	if existing, found := r.Find(kind); found && cadence == CalendarYear {
+		if update := existing.LawUpdate(); update != nil {
+			return Date{}, false, update.Text
+		}
+	}
 	if cadence == CalendarYear {
 		return EndOfYear(issuedOn), true, "this licence runs to 31 December of the year it was issued in — confirm that with the issuing office, because the tool could not source it"
 	}
 	if months <= 0 {
-		return Date{}, false, "this tool ships no validity period for this licence, because the figures in circulation disagree — enter the date printed on the paper"
+		return Date{}, false, "this tool ships no validity period for this licence, because we could not confirm one that holds for every holder — enter the date printed on the paper"
 	}
 	return ExpiryFrom(issuedOn, months), true, ""
 }
