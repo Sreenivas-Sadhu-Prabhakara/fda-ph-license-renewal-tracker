@@ -63,7 +63,7 @@
     <h2>What lapses next</h2>
     <div class="counts" id="board-counts"></div>
     <div id="draft-banner"></div>
-    <div class="tablewrap">
+    <div tabindex="0" class="tablewrap">
       <table class="breakdown board" id="board-table">
         <thead>
           <tr>
@@ -379,11 +379,11 @@
 
     <h3 class="sub">Where your data lives</h3>
     <p class="hint">One JSON file and one folder, both written readable by your user account only (mode 0600 and 0700). Back both up by copying them. Anyone who can read your user account — or an unencrypted backup of it — can read both, so encrypt the disk and the backup if the vault holds identity documents.</p>
-    <pre id="data-paths"></pre>
+    <pre tabindex="0" id="data-paths"></pre>
 
     <h3 class="sub">Official portals</h3>
     <p class="hint">This tool has no connection to any government system and never contacts one. Plain text, to copy into your own browser when you need it.</p>
-    <pre>Food and Drug Administration            https://www.fda.gov.ph
+    <pre tabindex="0">Food and Drug Administration            https://www.fda.gov.ph
 Department of Health                    https://doh.gov.ph
 Department of Trade and Industry        https://bnrs.dti.gov.ph
 Securities and Exchange Commission      https://www.sec.gov.ph
@@ -405,5 +405,6 @@ actually come from. Nothing typed here is checked against any of them.</pre>
 </footer>
 
 <script src="assets/app.js"></script>
+<script src="assets/ui.js"></script>
 </body>
 </html>
