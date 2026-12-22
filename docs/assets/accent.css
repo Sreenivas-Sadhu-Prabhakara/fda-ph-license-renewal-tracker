@@ -1,1 +1,3 @@
 :root{--tool:#0f766e}
+/* The long tool name leaves room for the two buttons on a phone. */
+@media (max-width: 480px) { .topbar .brand { font-size: .85rem; } .topbar .wrap { gap: 8px; } }

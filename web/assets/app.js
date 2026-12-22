@@ -748,37 +748,9 @@
     renderSettings();
   }
 
-  // ---------- theme ----------
-
-  function currentTheme() {
-    var set = document.documentElement.getAttribute("data-theme");
-    if (set) { return set; }
-    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-  }
-
-  function paintThemer(button) {
-    var dark = currentTheme() === "dark";
-    button.textContent = dark ? "\u2600 Light" : "\u263e Dark";
-    button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-  }
-
-  function wireThemer() {
-    var button = document.querySelector("[data-themer]");
-    if (!button) { return; }
-    paintThemer(button);
-    button.addEventListener("click", function () {
-      var next = currentTheme() === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      try { window.localStorage.setItem("omsme-theme", next); } catch (e) { /* private browsing */ }
-      paintThemer(button);
-    });
-  }
-
   // ---------- wiring ----------
 
   function start() {
-    wireThemer();
-
     var buttons = document.querySelectorAll(".tabs button");
     for (var i = 0; i < buttons.length; i++) {
       (function (button) {
