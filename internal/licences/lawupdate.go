@@ -83,7 +83,7 @@ func (l Licence) LawUpdate() *LawUpdate {
 	case KindDOHFacilityLTO, KindDOHPrimaryCare:
 		oldNote := strings.Contains(l.Note, dohCycleNoteUntil2026)
 		if oldNote || (l.Cadence == CalendarYear && l.ValidityBasis == FromPractice) {
-			text := "Until 22 December 2026 this tool suggested that every DOH facility licence ends on 31 December of the year it was issued. That is not right for every type: a primary care facility licence lasts three years, since October 2020 (DOH Administrative Order No. 2020-0047)."
+			text := "Until 22 December 2026 this tool suggested that every DOH facility licence ends on 31 December of the year it was issued. That is not right for every type: a primary care facility licence lasts three years (DOH Administrative Order No. 2020-0047, 2020)."
 			if workedOut {
 				text += fmt.Sprintf(" This row says it expires on %s, which may have come from that suggestion. Compare it with the date printed on the licence.", l.ExpiresOn)
 			}
@@ -99,6 +99,12 @@ func (l Licence) LawUpdate() *LawUpdate {
 				Actions: []LawAction{{takeThreeYears, fmt.Sprintf("The licence says %s: use it", by)}},
 			}
 		}
+		if l.oldDOHExpiry() {
+			return &LawUpdate{
+				Text:    fmt.Sprintf("This row still says it expires on %s, 31 December of its issue year, which this tool suggested for every DOH facility licence until 22 December 2026. Type the date printed on the licence under Edit.", l.ExpiresOn) + keep,
+				Actions: []LawAction{},
+			}
+		}
 	case KindBarangayClear:
 		if l.Office == barangayOfficeUntil2026 || strings.Contains(l.Note, barangayWhereNoteUntil2026) {
 			return &LawUpdate{
@@ -108,6 +114,14 @@ func (l Licence) LawUpdate() *LawUpdate {
 		}
 	}
 	return nil
+}
+
+// oldDOHExpiry is a DOH facility row whose cycle was corrected but which still
+// ends on the 31 December the old cycle worked out. Until the operator types
+// the printed date or confirms the row, that date is a guess, not theirs.
+func (l Licence) oldDOHExpiry() bool {
+	return l.Kind == KindDOHFacilityLTO && l.Cadence != CalendarYear && !l.IssuedOn.Zero() &&
+		l.IssuedOn.Before(lawUpdatedOn) && l.ExpiresOn == EndOfYear(l.IssuedOn)
 }
 
 // TakeLawUpdate applies one correction to a saved row. It replaces only the

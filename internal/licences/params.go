@@ -113,7 +113,7 @@ const (
 	DOHLTOValidityMonths = 0
 	// DOHPrimaryCareValidityMonths is three years: "The DOH-LTO of PCF shall be
 	// valid for three (3) years", DOH Administrative Order No. 2020-0047,
-	// section VII.C, in effect since October 2020. Checked 22 December 2026:
+	// section VII.C (signed September 2020, in force 15 days after publication). Checked 22 December 2026:
 	// https://law.upd.edu.ph/wp-content/uploads/2020/12/DOH-Administrative-Order-No-2020-0047.pdf
 	// It covers primary care facilities only. Do not use it for a laboratory or
 	// a hospital.

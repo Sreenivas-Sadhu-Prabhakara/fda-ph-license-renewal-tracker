@@ -412,6 +412,9 @@ func (l Licence) unverifiedFigures() []string {
 	if l.FeeCentavos > 0 && !l.FeeBasis.Verified() {
 		out = append(out, fmt.Sprintf("the ₱%s fee", l.FeeCentavos.Pesos()))
 	}
+	if l.oldDOHExpiry() {
+		out = append(out, "the 31 December expiry this tool used to suggest")
+	}
 	return out
 }
 

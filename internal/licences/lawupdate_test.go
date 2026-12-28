@@ -101,18 +101,32 @@ func TestTakingThreeYears(t *testing.T) {
 }
 
 func TestAnotherDOHFacilityTypeGetsNoPeriod(t *testing.T) {
-	row := savedDOHRow("2026-10-14")
-	row.Note = dohCycleNoteUntil2026 + " Ask for Ana."
-	r := registerWith(t, row)
+	saved := savedDOHRow("2026-10-14")
+	saved.Note = dohCycleNoteUntil2026 + " Ask for Ana."
+	r := registerWith(t, saved)
 	l, err := r.TakeLawUpdate(KindDOHFacilityLTO, takeOtherType)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if l.Cadence != Anniversary || l.ValidityMonths != 0 || l.ValidityBasis != NotSourced || l.LawUpdate() != nil {
+	if l.Cadence != Anniversary || l.ValidityMonths != 0 || l.ValidityBasis != NotSourced {
 		t.Fatalf("got %+v", l)
 	}
 	if !strings.HasSuffix(l.Note, " Ask for Ana.") || strings.Contains(l.Note, "calendar year") {
 		t.Fatalf("the operator's own words were lost, or the old ones kept: %q", l.Note)
+	}
+	// The 31 December the old cycle wrote is still on the row: it must stay
+	// named and stay DRAFT, not turn into a date the tool stands behind.
+	row := r.Dashboard(MustParseDate("2026-12-28"))[0]
+	if row.LawUpdate == nil || !strings.Contains(row.LawUpdate.Text, "2026-12-31") || row.LawUpdate.Actions == nil || !row.Status.Draft {
+		t.Fatalf("the guessed expiry lost its warning: %+v draft=%v", row.LawUpdate, row.Status.Draft)
+	}
+	// Typing the date printed on the licence settles it.
+	l.ExpiresOn = MustParseDate("2027-01-13")
+	if _, err := r.Put(l); err != nil {
+		t.Fatal(err)
+	}
+	if row = r.Dashboard(MustParseDate("2026-12-28"))[0]; row.LawUpdate != nil || row.Status.Draft {
+		t.Fatalf("the printed date is still questioned: %+v draft=%v", row.LawUpdate, row.Status.Draft)
 	}
 }
 
